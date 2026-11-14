@@ -1,39 +1,40 @@
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Length, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class UpdateBookDto {
   @IsString()
+  @IsNotEmpty()
   @IsOptional()
   title?: string;
 
   @IsString()
+  @IsNotEmpty()
   @IsOptional()
   author?: string;
 
   @IsString()
+  @IsNotEmpty()
+  @IsOptional()
+  isbn?: string;
+
+  @IsString()
+  @IsNotEmpty()
   @IsOptional()
   description?: string;
 
   @IsString()
   @IsOptional()
-  @Length(10, 17)
-  isbn?: string;
+  coverImage?: string;
 
   @Type(() => Number)
   @IsInt()
-  @Min(0)
+  @Min(1)
   @IsOptional()
-  publishedYear?: number;
+  totalCopies?: number;
 
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @IsOptional()
   genreId?: number;
-
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @IsOptional()
-  copies?: number;
 }

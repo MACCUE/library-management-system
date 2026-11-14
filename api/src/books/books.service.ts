@@ -8,63 +8,24 @@ import { UpdateBookDto } from './dto/update-book.dto.js';
 export class BooksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: {
-    search?: string;
-    title?: string;
-    author?: string;
-    genre?: string;
-    page?: number;
-    limit?: number;
-  }) {
-    const page = Number(query.page ?? 1);
-    const limit = Number(query.limit ?? 10);
-    const skip = (page - 1) * limit;
-
+  findAll(genreId?: string, search?: string, page = 1, limit = 20) {
     const where: Prisma.BookWhereInput = {};
-
-    if (query.search) {
+    if (genreId) {
+      where.genreId = Number(genreId);
+    }
+    if (search) {
       where.OR = [
-        { title: { contains: query.search, mode: 'insensitive' } },
-        { author: { contains: query.search, mode: 'insensitive' } },
-        { description: { contains: query.search, mode: 'insensitive' } },
+        { title: { contains: search, mode: 'insensitive' } },
+        { author: { contains: search, mode: 'insensitive' } },
       ];
     }
 
-    if (query.title) {
-      where.title = { contains: query.title, mode: 'insensitive' };
-    }
-
-    if (query.author) {
-      where.author = { contains: query.author, mode: 'insensitive' };
-    }
-
-    if (query.genre) {
-      where.genre = {
-        OR: [
-          { name: { contains: query.genre, mode: 'insensitive' } },
-          { slug: { contains: query.genre, mode: 'insensitive' } },
-        ],
-      };
-    }
-
-    const [items, total] = await Promise.all([
-      this.prisma.book.findMany({
-        where,
-        skip,
-        take: limit,
-        include: { genre: true },
-        orderBy: { title: 'asc' },
-      }),
-      this.prisma.book.count({ where }),
-    ]);
-
-    return {
-      items,
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit),
-    };
+    return this.prisma.book.findMany({
+      where,
+      include: { genre: true },
+      skip: (page - 1) * limit,
+      take: Number(limit),
+    });
   }
 
   async findOne(id: number) {
@@ -82,15 +43,7 @@ export class BooksService {
 
   async create(dto: CreateBookDto) {
     return this.prisma.book.create({
-      data: {
-        title: dto.title.trim(),
-        author: dto.author.trim(),
-        description: dto.description?.trim(),
-        isbn: dto.isbn.trim(),
-        publishedYear: dto.publishedYear,
-        genreId: dto.genreId,
-        copies: dto.copies ?? 1,
-      },
+      data: dto,
       include: { genre: true },
     });
   }
@@ -101,20 +54,9 @@ export class BooksService {
       throw new NotFoundException(`Book with id ${id} not found`);
     }
 
-    const data: Prisma.BookUpdateInput = {};
-    if (dto.title !== undefined) data.title = dto.title.trim();
-    if (dto.author !== undefined) data.author = dto.author.trim();
-    if (dto.description !== undefined) data.description = dto.description.trim();
-    if (dto.isbn !== undefined) data.isbn = dto.isbn.trim();
-    if (dto.publishedYear !== undefined) data.publishedYear = dto.publishedYear;
-    if (dto.genreId !== undefined) {
-      data.genre = { connect: { id: dto.genreId } };
-    }
-    if (dto.copies !== undefined) data.copies = dto.copies;
-
     return this.prisma.book.update({
       where: { id },
-      data,
+      data: dto,
       include: { genre: true },
     });
   }

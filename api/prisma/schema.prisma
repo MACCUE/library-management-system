@@ -28,16 +28,16 @@ model Genre {
 }
 
 model Book {
-  id            Int      @id @default(autoincrement())
-  title         String
-  author        String
-  description   String?
-  isbn          String   @unique
-  publishedYear Int?
-  genreId       Int
-  copies        Int      @default(1)
-  genre         Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
-  reviews       Review[]
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String
+  isbn        String   @unique
+  description String
+  coverImage  String?
+  totalCopies Int      @default(1)
+  genreId     Int
+  genre       Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  reviews     Review[]
 }
 
 model Review {

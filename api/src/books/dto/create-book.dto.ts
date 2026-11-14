@@ -1,5 +1,5 @@
-import { Transform, Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Length, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 
 export class CreateBookDto {
   @IsString()
@@ -11,29 +11,24 @@ export class CreateBookDto {
   author: string;
 
   @IsString()
-  @IsOptional()
-  description?: string;
+  @IsNotEmpty()
+  isbn: string;
 
   @IsString()
   @IsNotEmpty()
-  @Length(10, 17)
-  isbn: string;
+  description: string;
 
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
+  @IsString()
   @IsOptional()
-  publishedYear?: number;
+  coverImage?: string;
 
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Transform(({ value }) => Number(value))
+  totalCopies: number;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
   genreId: number;
-
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @IsOptional()
-  copies?: number;
 }

@@ -24,7 +24,6 @@ export class AuthService {
       data: {
         email: dto.email,
         password: hashedPassword,
-        role: dto.role ?? 'PATRON',
       },
     });
 

@@ -12,21 +12,17 @@ export class BooksController {
 
   @Get()
   findAll(
+    @Query('genreId') genreId?: string,
     @Query('search') search?: string,
-    @Query('title') title?: string,
-    @Query('author') author?: string,
-    @Query('genre') genre?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.booksService.findAll({
+    return this.booksService.findAll(
+      genreId,
       search,
-      title,
-      author,
-      genre,
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    });
+      Number(page) || 1,
+      Number(limit) || 20,
+    );
   }
 
   @Get(':id')
