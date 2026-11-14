@@ -13,13 +13,11 @@ enum Role {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  role      Role     @default(PATRON)
-  reviews   Review[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id       Int      @id @default(autoincrement())
+  email    String   @unique
+  password String
+  role     Role     @default(PATRON)
+  reviews  Review[]
 }
 
 model Genre {
@@ -30,33 +28,26 @@ model Genre {
 }
 
 model Book {
-  id              Int      @id @default(autoincrement())
-  title           String
-  author          String
-  isbn            String   @unique
-  description     String
-  coverImage      String?
-  totalCopies     Int      @default(1)
-  availableCopies Int      @default(1)
-  genreId         Int
-  genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
-  reviews         Review[]
-  createdAt       DateTime @default(now())
-
-  @@unique([title, author])
-  @@index([genreId])
+  id            Int      @id @default(autoincrement())
+  title         String
+  author        String
+  description   String?
+  isbn          String   @unique
+  publishedYear Int?
+  genreId       Int
+  copies        Int      @default(1)
+  genre         Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
+  reviews       Review[]
 }
 
 model Review {
-  id        Int      @id @default(autoincrement())
-  bookId    Int
-  userId    Int
-  rating    Int
-  comment   String?
-  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  id      Int    @id @default(autoincrement())
+  rating  Int    @default(5)
+  comment String?
+  userId  Int
+  bookId  Int
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book    Book   @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
-  @@unique([bookId, userId])
-  @@index([userId])
+  @@unique([userId, bookId])
 }
